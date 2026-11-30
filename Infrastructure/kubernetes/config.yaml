@@ -5,6 +5,7 @@ metadata:
   namespace: primax-v2-final
 data:
   APP_MODE: local
+  ACADEMIC_IDENTITY_CHECK: "true"
   COMPOSE_PROJECT_NAME: primax-v2-final
   CORS_ORIGINS: http://localhost:28281,http://127.0.0.1:28281,http://localhost:28282,http://127.0.0.1:28282,http://localhost:28283,http://127.0.0.1:28283
   DATABASE_PURPOSE: local-v12.1-demo

@@ -6,6 +6,7 @@ x-backend-env: &backend-env
   POSTGRES_USER: ${POSTGRES_USER:-astra_original}
   NODE_ENV: production
   APP_MODE: local
+  ACADEMIC_IDENTITY_CHECK: "true"
   PORT: 3000
   DATABASE_URL: postgresql://${POSTGRES_USER:-astra_original}:${POSTGRES_PASSWORD:-LOCAL_DEMO_ASTRA_ORIGINAL_postgres_password_2026}@postgres:5432/${POSTGRES_DB:-primax_astra_original_local}?schema=public
   DATABASE_URL_UNPOOLED: postgresql://${POSTGRES_USER:-astra_original}:${POSTGRES_PASSWORD:-LOCAL_DEMO_ASTRA_ORIGINAL_postgres_password_2026}@postgres:5432/${POSTGRES_DB:-primax_astra_original_local}?schema=public

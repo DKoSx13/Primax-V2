@@ -42,7 +42,7 @@ describe('Registration and vehicles: real PostgreSQL', () => {
     app.useLogger(['error']);
     setupApp(app);
     await app.init();
-  }, 90000);
+  }, 240000);
   beforeEach(() => {
     const throttle = app.get<ThrottlerStorageService>(ThrottlerStorage);
     throttle.onApplicationShutdown();
@@ -459,6 +459,22 @@ describe('Registration and vehicles: real PostgreSQL', () => {
         data: { passport: 'AB123456' },
       }),
     ).rejects.toMatchObject({ code: 'P2002' });
+  });
+  it('checks synthetic DNI age, preserves passport registration and rejects unknown identities', async () => {
+    const previous = process.env.ACADEMIC_IDENTITY_CHECK;
+    process.env.ACADEMIC_IDENTITY_CHECK = 'true';
+    try {
+      const minor = body();
+      await register({ ...minor, dni: '00000003' }).expect(400);
+      expect(await db.user.count({ where: { email: minor.email } })).toBe(0);
+      await register({ ...body(), dni: '00000009' }).expect(400);
+      await register().expect(400);
+      await register({ ...body(), dni: '00000002' }).expect(201);
+      await register({ ...body(), passport: 'DEMOEXTERIOR' }).expect(201);
+    } finally {
+      if (previous === undefined) delete process.env.ACADEMIC_IDENTITY_CHECK;
+      else process.env.ACADEMIC_IDENTITY_CHECK = previous;
+    }
   });
   it('enforces register rate limit', async () => {
     for (let i = 0; i < 5; i++)

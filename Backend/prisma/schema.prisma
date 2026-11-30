@@ -1085,3 +1085,8 @@ model AssistanceRequest {
   @@index([stationId, status, createdAt])
   @@index([terminalId, createdAt])
 }
+
+model AcademicIdentity {
+  dni       String   @id @db.VarChar(8)
+  birthDate DateTime @db.Date
+}

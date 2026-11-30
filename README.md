@@ -238,3 +238,7 @@ En DBeaver seleccione PostgreSQL, host `127.0.0.1`, puerto `26543`, base
 Abra el esquema public y el diagrama de las tablas Station y Pump para ver la
 relación por stationId. Este usuario puede consultar las estaciones y surtidores
 de demostración. Las cuentas, pagos y credenciales quedan fuera de sus permisos.
+
+### Registro con identidad ficticia
+
+El candidato Compose comprueba la edad de quien se registra con DNI mediante un catálogo académico local. Los DNI sintéticos `00000001` y `00000002` corresponden a personas adultas. `00000003` tiene fecha de nacimiento ficticia 10 de marzo de 2020. Cada DNI admite una sola membresía. La comprobación usa la fecha de Lima y una edad mínima de 18 años. Se conserva el registro mediante pasaporte y el acceso a cuentas anteriores. La demostración funciona sin conexión a RENIEC.

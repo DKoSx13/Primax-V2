@@ -1,4 +1,5 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { verifyAcademicAge } from './academic-age';
 import { Prisma } from '@prisma/client';
 import { documentConflict } from '../common/document-conflict';
 import { assertIdentity } from '../memberships/profile.dto';
@@ -10,6 +11,11 @@ export class UsersRepository {
   constructor(private readonly db: PrismaService) {}
   async register(dto: RegisterDto, passwordHash: string, id?: string) {
     assertIdentity(dto);
+    if (process.env.ACADEMIC_IDENTITY_CHECK === 'true' && !dto.passport) {
+      if (!dto.dni) throw new BadRequestException('Ingresa tu DNI de demostración o tu pasaporte.');
+      const record = await this.db.academicIdentity.findUnique({ where: { dni: dto.dni } });
+      verifyAcademicAge(record?.birthDate);
+    }
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         // Nested writes are one database transaction: neither row survives a failure.
