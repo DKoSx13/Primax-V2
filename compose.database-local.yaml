@@ -3,3 +3,6 @@ services:
   postgres:
     ports:
       - "127.0.0.1:${POSTGRES_LOCAL_PORT:-26543}:5432"
+    networks: [data, database-access]
+networks:
+  database-access: {}

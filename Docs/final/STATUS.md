@@ -17,3 +17,5 @@ Misión 03, laboratorio primax-v2-history-lab. Se inicializaron volúmenes nuevo
 Misión 04. Kustomize renderizó los manifiestos con kubectl v1.34.1. Incluye 15 Deployments, 15 Services, 4 PVC, configuración, referencias al Secret y 2 Jobs con arranque por etapas. Sin ejecución en un clúster. Siguiente paso de mayor prioridad: completar la instalación Compose sin .env.
 
 Misión 12. Tres issues propuestos con archivos separados, recorridos reproducibles, plantilla y flujo de revisión desde cuentas personales en Docs/final/contribuciones.md. Quedan disponibles para los compañeros al publicar el repositorio definitivo.
+
+Corrección de la misión 05 tras ensayar el acceso desde el host. Docker no publicó el puerto con PostgreSQL conectado exclusivamente a la red internal. El override opcional añade un bridge de administración dedicado. Con el puerto de laboratorio 26545 se comprobó una consulta SQL desde el host contra 127.0.0.1 y el binding efectivo con docker port.
