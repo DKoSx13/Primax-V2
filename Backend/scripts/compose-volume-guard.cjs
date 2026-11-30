@@ -4,7 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const project = process.env.COMPOSE_PROJECT_NAME;
 assert(/^[a-z0-9][a-z0-9_-]{2,63}$/.test(project || ''), 'Invalid isolated Compose project');
-assert(project !== 'primax-fuelflow-demo' && !project.includes('avance'), 'Protected project name');
+assert(project !== 'primax-astra-original' && project !== 'primax-fuelflow-demo' && !project.includes('avance'), 'Protected project name');
 const markerName = '.primax-astra-owner.json';
 const purpose = 'primax-astra-original-synthetic-v1';
 const roots = ['postgres', 'redis', 'print', 'bootstrap'];
