@@ -26,11 +26,11 @@ estado y omiten migraciones/seeds. [Guía vigente del Lote 4](Docs/astra/primax-
 
 | Aplicación | Directorio real | URL |
 | --- | --- | --- |
-| FuelFlow T01 | `Frontend_1_FuelFlow/` | http://127.0.0.1:27281 |
-| FuelFlow T02 | `Frontend_1_FuelFlow/` | http://127.0.0.1:27284 |
-| Prime: membresía, vehículos, saldo e historial | `Frontend_2_PrimaxPrime/` | http://127.0.0.1:27282 |
-| Control: operación, inventario y permisos | `Frontend_3_PrimaxControl/` | http://127.0.0.1:27283 |
-| API Gateway y salud agregada | `Backend/gateway/` | http://127.0.0.1:27200/api/v1/health |
+| FuelFlow T01 | `Frontend_1_FuelFlow/` | http://127.0.0.1:28281 |
+| FuelFlow T02 | `Frontend_1_FuelFlow/` | http://127.0.0.1:28284 |
+| Prime: membresía, vehículos, saldo e historial | `Frontend_2_PrimaxPrime/` | http://127.0.0.1:28282 |
+| Control: operación, inventario y permisos | `Frontend_3_PrimaxControl/` | http://127.0.0.1:28283 |
+| API Gateway y salud agregada | `Backend/gateway/` | http://127.0.0.1:28200/api/v1/health |
 
 Prime conserva su proyecto Android/Capacitor; no se necesita una APK. Todos los
 frontends usan `/api/v1` en su propio origen. FuelFlow conserva además su gateway
@@ -127,10 +127,10 @@ tools/                       # auditoría y pruebas transversales
 Contratos públicos: [rutas del gateway](Backend/gateway/routes.cjs).
 Swagger por dominio, disponible en modo local:
 
-- http://127.0.0.1:27200/docs/identity/api/docs/
-- http://127.0.0.1:27200/docs/catalog/api/docs/
-- http://127.0.0.1:27200/docs/commerce/api/docs/
-- http://127.0.0.1:27200/docs/administration/api/docs/
+- http://127.0.0.1:28200/docs/identity/api/docs/
+- http://127.0.0.1:28200/docs/catalog/api/docs/
+- http://127.0.0.1:28200/docs/commerce/api/docs/
+- http://127.0.0.1:28200/docs/administration/api/docs/
 
 JSON: `/docs/<dominio>/api/docs-json`. Cada servicio valida JWT, sesiones, roles y
 permisos independientemente; el gateway no sustituye esas validaciones.
@@ -138,7 +138,7 @@ permisos independientemente; el gateway no sustituye esas validaciones.
 ## Persistencia y configuración
 
 Volúmenes `postgres_data`, `redis_data`, `print_data` y `bootstrap_state`, bajo el
-proyecto `primax-astra-original`. Se verifican propiedad y estado antes de usar
+proyecto `primax-v2-final`. Se verifican propiedad y estado antes de usar
 datos. PostgreSQL usa el subdirectorio `pgdata`; el marcador de propiedad queda
 fuera de él. Migraciones con `prisma migrate deploy` y tres seeds originales
 solo en la inicialización propia. Reiniciar conserva datos y no repone stock,

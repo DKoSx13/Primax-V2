@@ -1,7 +1,7 @@
-name: primax-astra-original
+name: primax-v2-final
 
 x-backend-env: &backend-env
-  COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-primax-astra-original}
+  COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-primax-v2-final}
   POSTGRES_DB: ${POSTGRES_DB:-primax_astra_original_local}
   POSTGRES_USER: ${POSTGRES_USER:-astra_original}
   NODE_ENV: production
@@ -27,7 +27,7 @@ x-backend-env: &backend-env
   PASSWORD_RESET_DELIVERY: disabled
   PASSWORD_RESET_TTL_MINUTES: 10
   PASSWORD_RESET_MAX_ATTEMPTS: 5
-  PRIMAX_CONTROL_PUBLIC_URL: ${PRIMAX_CONTROL_PUBLIC_URL:-http://localhost:${FRONTEND3_PORT:-27283}}
+  PRIMAX_CONTROL_PUBLIC_URL: ${PRIMAX_CONTROL_PUBLIC_URL:-http://localhost:${FRONTEND3_PORT:-28283}}
   PAYMENT_ENV: demo
   DEMO_WALLET_ENABLED: "true"
   DEMO_PASSWORD: ${DEMO_PASSWORD:-OriginalPrimeDemo2026!}
@@ -39,7 +39,7 @@ x-backend-env: &backend-env
   DEMO_ENCARGADO_PASSWORD: ${DEMO_ENCARGADO_PASSWORD:-OriginalEncargadoDemo2026!}
   SHOW_DEMO_ADMIN_CREDENTIALS: "false"
   SOLES_PER_POINT: ${SOLES_PER_POINT:-9}
-  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:27281,http://127.0.0.1:27281,http://localhost:27282,http://127.0.0.1:27282,http://localhost:27283,http://127.0.0.1:27283}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:28281,http://127.0.0.1:28281,http://localhost:28282,http://127.0.0.1:28282,http://localhost:28283,http://127.0.0.1:28283}
 
 services:
   postgres:
@@ -99,13 +99,13 @@ services:
 
   volume-guard:
     pull_policy: build
-    image: ${COMPOSE_PROJECT_NAME:-primax-astra-original}-volume-guard:lot4
+    image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-volume-guard:lot4
     build:
       context: ./Backend
       target: compose-init
     user: "0:0"
     environment:
-      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-primax-astra-original}
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-primax-v2-final}
     command: ["node", "scripts/compose-volume-guard.cjs"]
     volumes:
       - postgres_data:/volumes/postgres
@@ -118,7 +118,7 @@ services:
 
   bootstrap:
     pull_policy: build
-    image: ${COMPOSE_PROJECT_NAME:-primax-astra-original}-init:lot4
+    image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-init:lot4
     build:
       context: ./Backend
       target: compose-init
@@ -139,7 +139,7 @@ services:
       context: ./Backend
       dockerfile: services/identity/Dockerfile
       target: runtime
-    image: ${COMPOSE_PROJECT_NAME:-primax-astra-original}-identity:lot4
+    image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-identity:lot4
     environment: *backend-env
     networks: [data]
     depends_on:
@@ -158,7 +158,7 @@ services:
 
   catalog-service:
     <<: *domain-service
-    image: ${COMPOSE_PROJECT_NAME:-primax-astra-original}-catalog:lot4
+    image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-catalog:lot4
     build:
       context: ./Backend
       dockerfile: services/catalog/Dockerfile
@@ -166,7 +166,7 @@ services:
 
   commerce-service:
     <<: *domain-service
-    image: ${COMPOSE_PROJECT_NAME:-primax-astra-original}-commerce:lot4
+    image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-commerce:lot4
     build:
       context: ./Backend
       dockerfile: services/commerce/Dockerfile
@@ -174,7 +174,7 @@ services:
 
   administration-service:
     <<: *domain-service
-    image: ${COMPOSE_PROJECT_NAME:-primax-astra-original}-administration:lot4
+    image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-administration:lot4
     build:
       context: ./Backend
       dockerfile: services/administration/Dockerfile
@@ -185,13 +185,13 @@ services:
     build:
       context: ./Backend
       dockerfile: gateway/Dockerfile
-    image: ${COMPOSE_PROJECT_NAME:-primax-astra-original}-gateway:lot4
+    image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-gateway:lot4
     command: ["node", "gateway/server.cjs"]
     environment:
       PORT: 3000
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:27281,http://127.0.0.1:27281,http://localhost:27282,http://127.0.0.1:27282,http://localhost:27283,http://127.0.0.1:27283}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:28281,http://127.0.0.1:28281,http://localhost:28282,http://127.0.0.1:28282,http://localhost:28283,http://127.0.0.1:28283}
     ports:
-      - "127.0.0.1:${BACKEND_PORT:-27200}:3000"
+      - "127.0.0.1:${BACKEND_PORT:-28200}:3000"
     networks: [web, data]
     depends_on:
       identity-service: { condition: service_healthy }
@@ -213,8 +213,8 @@ services:
       context: ./Frontend_1_FuelFlow
       target: gateway
     environment:
-      FUELFLOW_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_PORT:-27281}
-      FUELFLOW_COOKIE_SCOPE: ${FRONTEND1_PORT:-27281}
+      FUELFLOW_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_PORT:-28281}
+      FUELFLOW_COOKIE_SCOPE: ${FRONTEND1_PORT:-28281}
       FUELFLOW_TERMINAL_CODE: PRIMAX-SUR-T01
       BACKEND_ORIGIN: http://backend:3000
       FUELFLOW_LOCAL_HTTP: "true"
@@ -240,9 +240,9 @@ services:
         FUELFLOW_PRINT_DEMO: ${FUELFLOW_PRINT_DEMO:-true}
     environment:
       FUELFLOW_GATEWAY_UPSTREAM: http://fuelflow-gateway:3001
-      PRIME_WEB_PORT: ${FRONTEND2_PORT:-27282}
+      PRIME_WEB_PORT: ${FRONTEND2_PORT:-28282}
     ports:
-      - "127.0.0.1:${FRONTEND1_PORT:-27281}:80"
+      - "127.0.0.1:${FRONTEND1_PORT:-28281}:80"
     networks: [web]
     depends_on:
       fuelflow-gateway: { condition: service_healthy }
@@ -260,8 +260,8 @@ services:
       context: ./Frontend_1_FuelFlow
       target: gateway
     environment:
-      FUELFLOW_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_T02_PORT:-27284}
-      FUELFLOW_COOKIE_SCOPE: ${FRONTEND1_T02_PORT:-27284}
+      FUELFLOW_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_T02_PORT:-28284}
+      FUELFLOW_COOKIE_SCOPE: ${FRONTEND1_T02_PORT:-28284}
       FUELFLOW_TERMINAL_CODE: PRIMAX-SUR-T02
       BACKEND_ORIGIN: http://backend:3000
       FUELFLOW_LOCAL_HTTP: "true"
@@ -287,9 +287,9 @@ services:
         FUELFLOW_PRINT_DEMO: ${FUELFLOW_PRINT_DEMO:-true}
     environment:
       FUELFLOW_GATEWAY_UPSTREAM: http://fuelflow-gateway-t02:3001
-      PRIME_WEB_PORT: ${FRONTEND2_PORT:-27282}
+      PRIME_WEB_PORT: ${FRONTEND2_PORT:-28282}
     ports:
-      - "127.0.0.1:${FRONTEND1_T02_PORT:-27284}:80"
+      - "127.0.0.1:${FRONTEND1_T02_PORT:-28284}:80"
     networks: [web]
     depends_on:
       fuelflow-gateway-t02: { condition: service_healthy }
@@ -310,7 +310,7 @@ services:
     environment:
       BACKEND_UPSTREAM: http://backend:3000
     ports:
-      - "127.0.0.1:${FRONTEND2_PORT:-27282}:80"
+      - "127.0.0.1:${FRONTEND2_PORT:-28282}:80"
     networks: [web]
     depends_on:
       backend: { condition: service_healthy }
@@ -327,12 +327,12 @@ services:
     build:
       context: ./Frontend_3_PrimaxControl
       args:
-        FUELFLOW_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_PORT:-27281}
-        FUELFLOW_T02_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_T02_PORT:-27284}
+        FUELFLOW_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_PORT:-28281}
+        FUELFLOW_T02_PUBLIC_ORIGIN: http://127.0.0.1:${FRONTEND1_T02_PORT:-28284}
     environment:
       BACKEND_UPSTREAM: http://backend:3000
     ports:
-      - "127.0.0.1:${FRONTEND3_PORT:-27283}:80"
+      - "127.0.0.1:${FRONTEND3_PORT:-28283}:80"
     networks: [web]
     depends_on:
       backend: { condition: service_healthy }
@@ -387,9 +387,9 @@ networks:
   web:
     ipam:
       config:
-        - subnet: ${ASTRA_WEB_SUBNET:-10.249.241.0/24}
+        - subnet: ${ASTRA_WEB_SUBNET:-10.248.221.0/24}
   data:
     internal: true
     ipam:
       config:
-        - subnet: ${ASTRA_DATA_SUBNET:-10.249.240.0/24}
+        - subnet: ${ASTRA_DATA_SUBNET:-10.248.220.0/24}

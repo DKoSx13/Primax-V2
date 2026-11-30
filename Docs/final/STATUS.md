@@ -5,3 +5,5 @@ Rama `release/final-consolidation`. Checkpoint de entrada `9b10abea657bcd431fbfc
 Inspección inicial del 29 de noviembre de 2026. Árbol limpio al inicio. Debian dispone de 4 CPU, 5,8 GiB de RAM y 4,4 GiB disponibles. La raíz tiene 2,4 GiB libres y está al 96 %. El proyecto de feria tiene 15 contenedores en ejecución. Se preservan todos sus recursos.
 
 Primer cambio documental en `Docs/final/STATUS.md`. Prueba focalizada de configuración con `docker compose config --quiet`. Pendiente validar arranque, actualización y regresión. Próximo paso: `docker compose config --images` para identificar imágenes reutilizables antes de construir.
+
+Checkpoint documental c66255b. GitHub rechazó el push HTTPS por falta de autenticación. Se eligieron redes 10.248.220.0/24 y 10.248.221.0/24 tras inspeccionar las redes Docker. El proyecto predeterminado ahora es primax-v2-final. Cambios en compose.yaml, README.md y .env.example. Se validó la configuración renderizada. Falta probar los contenedores. Siguiente comprobación: `docker compose --dry-run up -d`.
