@@ -34,12 +34,16 @@ spec:
           volumeMounts:
             - name: postgres-data
               mountPath: /volumes/postgres
+              subPath: primax-data
             - name: redis-data
               mountPath: /volumes/redis
+              subPath: primax-data
             - name: print-data
               mountPath: /volumes/print
+              subPath: primax-data
             - name: bootstrap-state
               mountPath: /volumes/bootstrap
+              subPath: primax-data
       volumes:
         - name: postgres-data
           persistentVolumeClaim:

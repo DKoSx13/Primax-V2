@@ -89,6 +89,7 @@ spec:
           volumeMounts:
             - name: bootstrap-state
               mountPath: /state
+              subPath: primax-data
       volumes:
         - name: bootstrap-state
           persistentVolumeClaim:

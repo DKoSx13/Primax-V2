@@ -56,6 +56,7 @@ spec:
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
+              subPath: primax-data
           readinessProbe:
             exec:
               command:
@@ -147,6 +148,7 @@ spec:
           volumeMounts:
             - name: redis-data
               mountPath: /data
+              subPath: primax-data
           readinessProbe:
             exec:
               command:
@@ -179,3 +181,45 @@ spec:
         - name: redis-data
           persistentVolumeClaim:
             claimName: redis-data
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-clients
+  namespace: primax-v2-final
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [bootstrap, identity-service, catalog-service, commerce-service, administration-service]
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-clients
+  namespace: primax-v2-final
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [identity-service, catalog-service, commerce-service, administration-service]
+      ports:
+        - protocol: TCP
+          port: 6379

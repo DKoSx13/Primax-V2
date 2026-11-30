@@ -19,3 +19,7 @@ Misión 04. Kustomize renderizó los manifiestos con kubectl v1.34.1. Incluye 15
 Misión 12. Tres issues propuestos con archivos separados, recorridos reproducibles, plantilla y flujo de revisión desde cuentas personales en Docs/final/contribuciones.md. Quedan disponibles para los compañeros al publicar el repositorio definitivo.
 
 Corrección de la misión 05 tras ensayar el acceso desde el host. Docker no publicó el puerto con PostgreSQL conectado exclusivamente a la red internal. El override opcional añade un bridge de administración dedicado. Con el puerto de laboratorio 26545 se comprobó una consulta SQL desde el host contra 127.0.0.1 y el binding efectivo con docker port.
+
+Misión 07. Selección de Identity Platform por su flujo SMS de código más reCAPTCHA. Los métodos oficiales son [sendVerificationCode](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/sendVerificationCode) y [signInWithPhoneNumber](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/signInWithPhoneNumber). El código local se simula de manera explícita. No se habilitó facturación ni se solicitó un SMS.
+
+Kubernetes. Se añadieron políticas de entrada de PostgreSQL y Redis y un subdirectorio uniforme para los PVC. El render comprueba 15 Deployments, 15 Services, 2 Jobs, 4 PVC y 2 NetworkPolicies. Su aplicación depende de un clúster con CNI que implemente NetworkPolicy.
