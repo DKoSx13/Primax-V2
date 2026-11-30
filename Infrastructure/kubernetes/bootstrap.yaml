@@ -1,0 +1,96 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bootstrap
+  namespace: primax-v2-final
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: bootstrap
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: bootstrap
+          image: primax-v2-final-init:lot4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL
+            - name: DATABASE_URL_UNPOOLED
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL_UNPOOLED
+            - name: DEMO_CONTROL_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_CONTROL_ADMIN_PASSWORD
+            - name: DEMO_ENCARGADO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_ENCARGADO_PASSWORD
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: JWT_SECRET
+            - name: KIOSK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_API_KEY
+            - name: KIOSK_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_GATEWAY_SECRET
+            - name: KIOSK_OPERATOR_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_OPERATOR_PASSWORD_HASH
+            - name: KIOSK_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_REDIS_URL
+            - name: OCR_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: OCR_SERVICE_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+          envFrom:
+            - configMapRef:
+                name: domain-config
+          command:
+            - node
+            - scripts/compose-bootstrap.cjs
+          volumeMounts:
+            - name: bootstrap-state
+              mountPath: /state
+      volumes:
+        - name: bootstrap-state
+          persistentVolumeClaim:
+            claimName: bootstrap-state
+      restartPolicy: Never

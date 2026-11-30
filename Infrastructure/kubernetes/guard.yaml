@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: volume-guard
+  namespace: primax-v2-final
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: volume-guard
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: volume-guard
+          image: primax-v2-final-volume-guard:lot4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: COMPOSE_PROJECT_NAME
+              value: primax-v2-final
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsUser: 0
+          command:
+            - node
+            - scripts/compose-volume-guard.cjs
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /volumes/postgres
+            - name: redis-data
+              mountPath: /volumes/redis
+            - name: print-data
+              mountPath: /volumes/print
+            - name: bootstrap-state
+              mountPath: /volumes/bootstrap
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: postgres-data
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: redis-data
+        - name: print-data
+          persistentVolumeClaim:
+            claimName: print-data
+        - name: bootstrap-state
+          persistentVolumeClaim:
+            claimName: bootstrap-state
+      restartPolicy: Never

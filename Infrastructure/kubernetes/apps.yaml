@@ -1,0 +1,1252 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: administration-service
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: administration-service
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: administration-service
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: administration-service
+  template:
+    metadata:
+      labels:
+        app: administration-service
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: administration-service
+          image: primax-v2-final-administration:lot4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL
+            - name: DATABASE_URL_UNPOOLED
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL_UNPOOLED
+            - name: DEMO_CONTROL_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_CONTROL_ADMIN_PASSWORD
+            - name: DEMO_ENCARGADO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_ENCARGADO_PASSWORD
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: JWT_SECRET
+            - name: KIOSK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_API_KEY
+            - name: KIOSK_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_GATEWAY_SECRET
+            - name: KIOSK_OPERATOR_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_OPERATOR_PASSWORD_HASH
+            - name: KIOSK_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_REDIS_URL
+            - name: OCR_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: OCR_SERVICE_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          envFrom:
+            - configMapRef:
+                name: domain-config
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: backend
+          image: primax-v2-final-gateway:lot4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: CORS_ORIGINS
+              value: http://localhost:28281,http://127.0.0.1:28281,http://localhost:28282,http://127.0.0.1:28282,http://localhost:28283,http://127.0.0.1:28283
+            - name: PORT
+              value: '3000'
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          command:
+            - node
+            - gateway/server.cjs
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: catalog-service
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: catalog-service
+  template:
+    metadata:
+      labels:
+        app: catalog-service
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: catalog-service
+          image: primax-v2-final-catalog:lot4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL
+            - name: DATABASE_URL_UNPOOLED
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL_UNPOOLED
+            - name: DEMO_CONTROL_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_CONTROL_ADMIN_PASSWORD
+            - name: DEMO_ENCARGADO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_ENCARGADO_PASSWORD
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: JWT_SECRET
+            - name: KIOSK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_API_KEY
+            - name: KIOSK_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_GATEWAY_SECRET
+            - name: KIOSK_OPERATOR_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_OPERATOR_PASSWORD_HASH
+            - name: KIOSK_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_REDIS_URL
+            - name: OCR_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: OCR_SERVICE_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          envFrom:
+            - configMapRef:
+                name: domain-config
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: commerce-service
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: commerce-service
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: commerce-service
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: commerce-service
+  template:
+    metadata:
+      labels:
+        app: commerce-service
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: commerce-service
+          image: primax-v2-final-commerce:lot4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL
+            - name: DATABASE_URL_UNPOOLED
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL_UNPOOLED
+            - name: DEMO_CONTROL_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_CONTROL_ADMIN_PASSWORD
+            - name: DEMO_ENCARGADO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_ENCARGADO_PASSWORD
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: JWT_SECRET
+            - name: KIOSK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_API_KEY
+            - name: KIOSK_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_GATEWAY_SECRET
+            - name: KIOSK_OPERATOR_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_OPERATOR_PASSWORD_HASH
+            - name: KIOSK_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_REDIS_URL
+            - name: OCR_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: OCR_SERVICE_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          envFrom:
+            - configMapRef:
+                name: domain-config
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend1
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: frontend1
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend1
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: frontend1
+  template:
+    metadata:
+      labels:
+        app: frontend1
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: frontend1
+          image: primax-v2-final-frontend1:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: FUELFLOW_GATEWAY_UPSTREAM
+              value: http://fuelflow-gateway:3001
+            - name: PRIME_WEB_PORT
+              value: '28282'
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend2
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: frontend2
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend2
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: frontend2
+  template:
+    metadata:
+      labels:
+        app: frontend2
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: frontend2
+          image: primax-v2-final-frontend2:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BACKEND_UPSTREAM
+              value: http://backend:3000
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend3
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: frontend3
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend3
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: frontend3
+  template:
+    metadata:
+      labels:
+        app: frontend3
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: frontend3
+          image: primax-v2-final-frontend3:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BACKEND_UPSTREAM
+              value: http://backend:3000
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fuelflow-gateway
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: fuelflow-gateway
+  ports:
+    - port: 3001
+      targetPort: 3001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fuelflow-gateway
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: fuelflow-gateway
+  template:
+    metadata:
+      labels:
+        app: fuelflow-gateway
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: fuelflow-gateway
+          image: primax-v2-final-fuelflow-gateway:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BACKEND_ORIGIN
+              value: http://backend:3000
+            - name: FUELFLOW_COOKIE_SCOPE
+              value: '28281'
+            - name: FUELFLOW_LOCAL_HTTP
+              value: 'true'
+            - name: FUELFLOW_PUBLIC_ORIGIN
+              value: http://127.0.0.1:28281
+            - name: FUELFLOW_TERMINAL_CODE
+              value: PRIMAX-SUR-T01
+            - name: KIOSK_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_GATEWAY_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fuelflow-gateway-t02
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: fuelflow-gateway-t02
+  ports:
+    - port: 3001
+      targetPort: 3001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fuelflow-gateway-t02
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: fuelflow-gateway-t02
+  template:
+    metadata:
+      labels:
+        app: fuelflow-gateway-t02
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: fuelflow-gateway-t02
+          image: primax-v2-final-fuelflow-gateway-t02:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BACKEND_ORIGIN
+              value: http://backend:3000
+            - name: FUELFLOW_COOKIE_SCOPE
+              value: '28284'
+            - name: FUELFLOW_LOCAL_HTTP
+              value: 'true'
+            - name: FUELFLOW_PUBLIC_ORIGIN
+              value: http://127.0.0.1:28284
+            - name: FUELFLOW_TERMINAL_CODE
+              value: PRIMAX-SUR-T02
+            - name: KIOSK_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_GATEWAY_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fuelflow-t02
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: fuelflow-t02
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fuelflow-t02
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: fuelflow-t02
+  template:
+    metadata:
+      labels:
+        app: fuelflow-t02
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: fuelflow-t02
+          image: primax-v2-final-fuelflow-t02:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: FUELFLOW_GATEWAY_UPSTREAM
+              value: http://fuelflow-gateway-t02:3001
+            - name: PRIME_WEB_PORT
+              value: '28282'
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1/healthz
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: identity-service
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-service
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: identity-service
+  template:
+    metadata:
+      labels:
+        app: identity-service
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: identity-service
+          image: primax-v2-final-identity:lot4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL
+            - name: DATABASE_URL_UNPOOLED
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DATABASE_URL_UNPOOLED
+            - name: DEMO_CONTROL_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_CONTROL_ADMIN_PASSWORD
+            - name: DEMO_ENCARGADO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_ENCARGADO_PASSWORD
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: DEMO_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: JWT_SECRET
+            - name: KIOSK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_API_KEY
+            - name: KIOSK_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_GATEWAY_SECRET
+            - name: KIOSK_OPERATOR_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_OPERATOR_PASSWORD_HASH
+            - name: KIOSK_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: KIOSK_REDIS_URL
+            - name: OCR_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: OCR_SERVICE_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          envFrom:
+            - configMapRef:
+                name: domain-config
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: plate-recognition
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: plate-recognition
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plate-recognition
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: plate-recognition
+  template:
+    metadata:
+      labels:
+        app: plate-recognition
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: plate-recognition
+          image: primax-v2-final-plate-recognition:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: OCR_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: primax-runtime
+                  key: OCR_SERVICE_SECRET
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: print-service
+  namespace: primax-v2-final
+spec:
+  selector:
+    app: print-service
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: print-service
+  namespace: primax-v2-final
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: print-service
+  template:
+    metadata:
+      labels:
+        app: print-service
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: print-service
+          image: primax-v2-final-print-service:latest
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: print-data
+              mountPath: /data
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          ports:
+            - containerPort: 3000
+      volumes:
+        - name: print-data
+          persistentVolumeClaim:
+            claimName: print-data
