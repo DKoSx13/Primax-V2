@@ -57,6 +57,11 @@ cd "$salida"
 git add .
 node tools/audit-secrets.cjs
 gitleaks dir --redact
+```
+
+Compare el resultado con la clasificación anterior y examine las diferencias antes de transferir el snapshot.
+
+```sh
 git commit -m "Publicar candidato académico Primax V2 desde $revision"
 gh auth status
 gh repo create DKoSx13/Primax-V2-Final --private
