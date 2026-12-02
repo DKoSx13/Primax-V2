@@ -21,7 +21,7 @@ test('al cambiar a pasaporte, omite el DNI anterior y los datos opcionales vací
   await page.goto('/#registro');
   await fill(page);
   await page.getByLabel('DNI', { exact: true }).fill('12345678');
-  await page.getByLabel('Tipo de documento (opcional)').selectOption('passport');
+  await page.getByLabel('Tipo de documento', { exact: true }).selectOption('passport');
   await page.getByLabel('Pasaporte', { exact: true }).fill('ab12345');
   await page.getByText('Datos para comprobantes (opcional)', { exact: true }).click();
   await page.getByLabel('Razón social').fill('   ');
