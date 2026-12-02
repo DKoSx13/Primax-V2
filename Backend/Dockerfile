@@ -39,3 +39,41 @@ COPY gateway ./gateway
 USER node
 EXPOSE 3000
 CMD ["node", "dist/src/main.js"]
+
+# Compile domains serially so Compose can build all targets on a classroom VM.
+FROM build AS domain-build
+COPY services/identity/tsconfig.build.json ./services/identity/tsconfig.build.json
+COPY services/catalog/tsconfig.build.json ./services/catalog/tsconfig.build.json
+COPY services/commerce/tsconfig.build.json ./services/commerce/tsconfig.build.json
+COPY services/administration/tsconfig.build.json ./services/administration/tsconfig.build.json
+RUN npm run build:identity && npm run build:catalog && npm run build:commerce && npm run build:administration
+
+FROM domain-build AS domain-deps
+RUN npm prune --omit=dev --no-audit --no-fund
+
+FROM base AS domain-runtime
+ENV NODE_ENV=production
+COPY --from=domain-deps /app/node_modules ./node_modules
+COPY package*.json ./
+USER node
+EXPOSE 3000
+
+FROM domain-runtime AS identity
+LABEL io.primax.service="identity"
+COPY --from=domain-build /app/services/identity/dist ./services/identity/dist
+CMD ["node", "services/identity/dist/src/apps/identity/main.js"]
+
+FROM domain-runtime AS catalog
+LABEL io.primax.service="catalog"
+COPY --from=domain-build /app/services/catalog/dist ./services/catalog/dist
+CMD ["node", "services/catalog/dist/src/apps/catalog/main.js"]
+
+FROM domain-runtime AS commerce
+LABEL io.primax.service="commerce"
+COPY --from=domain-build /app/services/commerce/dist ./services/commerce/dist
+CMD ["node", "services/commerce/dist/src/apps/commerce/main.js"]
+
+FROM domain-runtime AS administration
+LABEL io.primax.service="administration"
+COPY --from=domain-build /app/services/administration/dist ./services/administration/dist
+CMD ["node", "services/administration/dist/src/apps/administration/main.js"]

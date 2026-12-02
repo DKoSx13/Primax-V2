@@ -93,8 +93,7 @@ HTML/CSS, Nginx, Flask, OpenCV y Tesseract.
 | `fuelflow-gateway` | Frontera de seguridad específica del kiosco, conservada |
 
 Los cuatro servicios NestJS tienen entradas distintas en `Backend/src/apps/` y
-contenedores e imágenes independientes, construidas con sus cuatro Dockerfiles
-de `Backend/services/`. Cada entrada carga sus módulos y guardas comunes.
+contenedores e imágenes independientes, construidas con los cuatro targets de `Backend/Dockerfile`. El build comparte dependencias y compila los dominios secuencialmente. Cada imagen incorpora el artefacto de su propio dominio con sus módulos y guardas comunes.
 Gateway tiene una imagen ligera con solo su proxy. `Backend/src/main.ts` y
 `AppModule` se conservan para herramientas anteriores; Compose no los ejecuta
 como proceso de negocio. La imagen de inicialización puede compilar legacy para

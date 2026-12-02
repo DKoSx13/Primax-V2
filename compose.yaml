@@ -139,8 +139,7 @@ services:
     pull_policy: build
     build:
       context: ./Backend
-      dockerfile: services/identity/Dockerfile
-      target: runtime
+      target: identity
     image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-identity:lot4
     environment: *backend-env
     networks: [data]
@@ -163,24 +162,21 @@ services:
     image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-catalog:lot4
     build:
       context: ./Backend
-      dockerfile: services/catalog/Dockerfile
-      target: runtime
+      target: catalog
 
   commerce-service:
     <<: *domain-service
     image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-commerce:lot4
     build:
       context: ./Backend
-      dockerfile: services/commerce/Dockerfile
-      target: runtime
+      target: commerce
 
   administration-service:
     <<: *domain-service
     image: ${COMPOSE_PROJECT_NAME:-primax-v2-final}-administration:lot4
     build:
       context: ./Backend
-      dockerfile: services/administration/Dockerfile
-      target: runtime
+      target: administration
 
   backend:
     pull_policy: build
