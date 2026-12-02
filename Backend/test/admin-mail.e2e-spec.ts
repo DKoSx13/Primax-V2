@@ -220,8 +220,8 @@ describe('V10 real admin alerts and injected email delivery', () => {
     const known = await post('auth/forgot-password', { email }).expect(200);
     const unknown = await post('auth/forgot-password', {
       email: randomUUID() + '@example.test',
-    }).expect(400);
-    expect(unknown.body.message).toBe('No existe una cuenta registrada con este correo.');
+    }).expect(200);
+    expect(unknown.body).toEqual(known.body);
     expect(JSON.stringify(known.body)).not.toMatch(/code|token/i);
     const code = deliveredCode;
     expect(code).toMatch(/^\d{8}$/);

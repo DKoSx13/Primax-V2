@@ -1,5 +1,5 @@
 // Optional verification tool. Application startup itself needs only Docker Compose.
-// Uses only the new original synthetic project; private tokens remain under .cache.
+// Uses only the final candidate; private tokens remain under .cache.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -7,9 +7,14 @@ const { randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const repo = path.resolve(__dirname, '../..');
 process.chdir(repo);
-const folder = '.cache/astra-lot4-compose', privateFile = folder + '/journey-private.json';
+const folder = '.cache/final-compose-journey', privateFile = folder + '/journey-private.json';
 const config = JSON.parse(execFileSync('docker', ['compose', 'config', '--format', 'json'], { encoding: 'utf8' }));
-assert.equal(config.name, 'primax-astra-original');
+assert.equal(config.name, 'primax-v2-final');
+for (const [service, target] of Object.entries({ backend: 3000, frontend1: 80, frontend2: 80, frontend3: 80, 'fuelflow-t02': 80 })) {
+  const actual = execFileSync('docker', ['compose', 'port', service, String(target)], { encoding: 'utf8' }).trim();
+  assert.equal(actual, '127.0.0.1:' + config.services[service].ports[0].published, 'Candidate binding required');
+}
+fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
 const env = config.services['identity-service'].environment;
 const port = service => config.services[service].ports[0].published;
 const origin = service => 'http://127.0.0.1:' + port(service);
@@ -31,7 +36,7 @@ async function call(service, route, method = 'GET', body, options = {}) {
   save();
   const expected = options.status || [200, 201];
   results.push({ service, method, route, status: response.status, upstream: response.headers.get('x-service-name') });
-  assert(expected.includes(response.status), method + ' ' + route + ': ' + response.status + ' ' + JSON.stringify(value));
+  assert(expected.includes(response.status), method + ' ' + route + ': ' + response.status);
   if (options.upstream) assert.equal(response.headers.get('x-service-name'), options.upstream);
   return value;
 }

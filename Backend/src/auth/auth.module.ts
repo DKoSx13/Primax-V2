@@ -1,3 +1,4 @@
+import { AccountVerificationController } from './account-verification.controller';
 import { Module } from '@nestjs/common';
 import { AuthCoreModule } from './auth-core.module';
 import { AuthController } from './auth.controller';
@@ -9,7 +10,7 @@ export { AuthCoreModule } from './auth-core.module';
 
 @Module({
   imports: [AuthCoreModule],
-  controllers: [AuthController, AdminController, KioskController],
+  controllers: [AuthController, AdminController, KioskController, AccountVerificationController],
   exports: [AuthCoreModule],
 })
 export class AuthModule {}

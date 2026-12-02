@@ -52,3 +52,24 @@ test('Bonus conserva los puntos del backend en las tres vistas', async ({ page }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+test('verifica una cuenta desde Mi membresía con el proveedor local', async ({ page }) => {
+  await page.route('**/auth/account-verification**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    const data = path.endsWith('/request') ? { provider: 'local-demo', challenge: 'fixture', demoCode: '012345' }
+      : path.endsWith('/confirm') ? { verified: true } : { provider: 'local-demo', verified: false };
+    if (path.endsWith('/confirm')) expect(route.request().postDataJSON()).toEqual({ challenge: 'fixture', code: '012345' });
+    await route.fulfill({ json: data });
+  });
+  await page.goto('/');
+  await page.getByLabel(/^Correo(?: o DNI)?$/, { exact: true }).fill('demo@primaxprime.pe');
+  await page.getByLabel('Contraseña', { exact: true }).fill('FixtureOnly123');
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Membresía' }).click();
+  await page.getByRole('button', { name: 'Verificar mi cuenta' }).click();
+  await page.getByRole('button', { name: 'Solicitar código' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Código de demostración: 012345');
+  await page.getByLabel('Código de seis dígitos').fill('012345');
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Verificación completada.');
+});

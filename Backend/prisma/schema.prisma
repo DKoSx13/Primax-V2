@@ -199,6 +199,7 @@ enum InventoryActorKind {
 }
 
 model User {
+  accountVerification AccountVerification?
   assistanceRequests AssistanceRequest[]
   id           String      @id @default(uuid()) @db.Uuid
   email        String      @unique @db.VarChar(254)
@@ -1089,4 +1090,17 @@ model AssistanceRequest {
 model AcademicIdentity {
   dni       String   @id @db.VarChar(8)
   birthDate DateTime @db.Date
+}
+
+model AccountVerification {
+  userId      String    @id @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge   String    @db.Uuid
+  provider    String
+  handle      String?
+  issuedAt    DateTime  @db.Timestamptz(3)
+  windowStart DateTime  @db.Timestamptz(3)
+  sends       Int
+  attempts    Int       @default(0)
+  verifiedAt  DateTime? @db.Timestamptz(3)
 }

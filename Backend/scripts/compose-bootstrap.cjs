@@ -15,7 +15,7 @@ async function main() {
   assert.equal(process.env.PAYMENT_ENV, 'demo');
   assert.equal(process.env.DATABASE_PURPOSE, 'local-v12.1-demo');
   assert.notEqual(process.env.RESYNC_DEMO_PASSWORD, '1');
-  assert.equal(process.env.DATABASE_URL, process.env.DATABASE_URL_UNPOOLED);
+  assert(process.env.DATABASE_URL === process.env.DATABASE_URL_UNPOOLED, 'Bootstrap requires matching database URLs');
   const url = new URL(process.env.DATABASE_URL);
   assert.equal(url.hostname, 'postgres'); assert.equal(url.port, '5432');
   const owner = JSON.parse(fs.readFileSync('/state/.primax-astra-owner.json', 'utf8'));
@@ -78,4 +78,11 @@ async function main() {
     console.log('Verified ' + migrations.length + ' migrations and found ' + schema.length + ' tables.');
   } finally { await db.$disconnect(); }
 }
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[2] === '--locked') {
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
+} else {
+  // A kernel lock survives contention and is released even when the job is killed.
+  const result = spawnSync('flock', ['-w', '180', '/state/.bootstrap.lock', process.execPath, __filename, '--locked'], { stdio: 'inherit' });
+  if (result.status !== 0) console.error('Bootstrap lock or initialization failed');
+  process.exitCode = result.status ?? 1;
+}

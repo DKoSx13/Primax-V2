@@ -476,6 +476,37 @@ describe('Registration and vehicles: real PostgreSQL', () => {
       else process.env.ACADEMIC_IDENTITY_CHECK = previous;
     }
   });
+  it('binds demo verification to a member, limits resends and consumes a code once', async () => {
+    const previous = process.env.ACCOUNT_VERIFICATION_PROVIDER;
+    process.env.ACCOUNT_VERIFICATION_PROVIDER = 'local-demo';
+    try {
+      const account = await register().expect(201);
+      const token = account.body.accessToken;
+      const url = '/api/v1/auth/account-verification';
+      const post = (path: string, payload: object) =>
+        request(app.getHttpServer()).post(url + path).auth(token, { type: 'bearer' }).send(payload);
+      const first = await post('/request', {}).expect(201);
+      await post('/request', {}).expect(429);
+      const { challenge, demoCode } = first.body;
+      const invalid = demoCode === '000000' ? '000001' : '000000';
+      for (let i = 0; i < 5; i++) await post('/confirm', { challenge, code: invalid }).expect(400);
+      await post('/confirm', { challenge, code: demoCode }).expect(400);
+      const userId = account.body.user.id;
+      await db.accountVerification.update({where: {userId}, data: {issuedAt: new Date(Date.now() - 61000)}});
+      const second = await post('/request', {}).expect(201);
+      await db.accountVerification.update({where: {userId}, data: {issuedAt: new Date(Date.now() - 310000)}});
+      await post('/confirm', {challenge: second.body.challenge, code: second.body.demoCode}).expect(400);
+      const third = await post('/request', {}).expect(201);
+      const correct = {challenge: third.body.challenge, code: third.body.demoCode};
+      await post('/confirm', correct).expect(201);
+      await post('/confirm', correct).expect(400);
+      const status = await request(app.getHttpServer()).get(url).auth(token, { type: 'bearer' }).expect(200);
+      expect(status.body).toEqual({ verified: true, provider: 'local-demo' });
+    } finally {
+      if (previous === undefined) delete process.env.ACCOUNT_VERIFICATION_PROVIDER;
+      else process.env.ACCOUNT_VERIFICATION_PROVIDER = previous;
+    }
+  });
   it('enforces register rate limit', async () => {
     for (let i = 0; i < 5; i++)
       await register({ ...body(), password: 'bad' }).expect(400);

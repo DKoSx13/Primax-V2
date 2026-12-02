@@ -15,17 +15,17 @@ async function main() {
   try {
     const station = await db.station.findUnique({ where: { code: 'PRIMAX-SUR' } });
     if (!station?.active) throw new Error('The local DEMO station PRIMAX-SUR must be provisioned by the base seed');
-    let user = await db.user.findUnique({ where: { email } });
-    const created = !user;
-    if (user && (!user.active || !(await compare(password, user.passwordHash))))
-      throw new Error('The configured Encargado already exists with a different password or inactive account; no changes made');
-    if (!user) user = await db.user.create({ data: { email, name: 'Encargado Primax DEMO', passwordHash: await hash(password, 12) } });
-
-    const existingAccount = await db.adminControlAccount.findUnique({ where: { userId: user.id } });
-    if (!existingAccount && !created) throw new Error('The configured Encargado exists without a Control account; no changes made');
-    const account = existingAccount || await db.adminControlAccount.create({ data: {
-      userId: user.id, role: 'ENCARGADO', status: 'APPROVED', emailVerifiedAt: new Date(), approvedAt: new Date(),
-    } });
+    const include = { adminControlAccount: true };
+    let user = await db.user.findUnique({ where: { email }, include });
+    if (user && (!user.active || !(await compare(password, user.passwordHash)) || !user.adminControlAccount))
+      throw new Error('The existing Encargado does not match the expected active account; no changes made');
+    if (!user) {
+      user = await db.user.create({ include, data: {
+        email, name: 'Encargado Primax DEMO', passwordHash: await hash(password, 12),
+        adminControlAccount: { create: { role: 'ENCARGADO', status: 'APPROVED', emailVerifiedAt: new Date(), approvedAt: new Date() } },
+      } });
+    }
+    const account = user.adminControlAccount;
     if (!await db.adminStationAssignment.findFirst({ where: { userId: user.id, stationId: station.id, endedAt: null } }))
       await db.adminStationAssignment.create({ data: { userId: user.id, accountId: account.id, stationId: station.id, reason: 'Asignación inicial local DEMO' } });
     for (const permission of ['ADMIN_CONTROL_ACCESS', 'ADMIN_DASHBOARD_VIEW', 'ADMIN_TERMINAL_VIEW', 'ADMIN_TERMINAL_MANAGE', 'ADMIN_INCIDENT_VIEW', 'ADMIN_INCIDENT_MANAGE']) {

@@ -1,3 +1,4 @@
+import { AccountVerificationController } from './account-verification.controller';
 import 'reflect-metadata';
 import { MODULE_METADATA, GLOBAL_MODULE_METADATA } from '@nestjs/common/constants';
 import { APP_GUARD } from '@nestjs/core';
@@ -24,7 +25,7 @@ describe('AuthCore composition boundary', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, AuthModule)).toEqual([AuthCoreModule]);
     expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, AuthModule)).toEqual([AuthCoreModule]);
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, AuthModule)).toEqual([
-      AuthController, AdminController, KioskController,
+      AuthController, AdminController, KioskController, AccountVerificationController,
     ]);
   });
 

@@ -1,4 +1,4 @@
-# Primax FuelFlow
+# Primax V2 — FuelFlow, Prime y Control
 
 Prototipo académico de autoservicio de combustible: FuelFlow para la terminal,
 Primax Prime para clientes y Primax Control para personal autorizado. Conserva
@@ -7,12 +7,12 @@ PostgreSQL/Prisma, OCR local y las reglas de pago, reserva y cierre existentes.
 ## Inicio desde GitHub
 
 Requisitos: Git y Docker Engine con Compose v2 o Docker Desktop en modo Linux.
-Reservar como referencia 4 GB de memoria libre y espacio para imágenes; la primera
+Reservar como referencia 4 GB de memoria libre y 15 GB libres para imágenes, caché y volúmenes; la primera
 construcción necesita Internet. No hace falta instalar Node, Python ni PostgreSQL.
 
 ```bash
-git clone <URL-de-este-repositorio>
-cd Primax-V2
+git clone https://github.com/DKoSx13/Primax-V2-Final.git
+cd Primax-V2-Final
 docker compose up -d
 ```
 
@@ -22,7 +22,7 @@ migraciones y ejecuta los tres seeds originales sobre volúmenes nuevos propios.
 El primer inicio puede tardar varios minutos. `docker compose ps -a` muestra
 15 servicios saludables y dos jobs con código 0: `volume-guard` y `bootstrap`.
 El guard rechaza volúmenes desconocidos; los siguientes arranques verifican el
-estado y omiten migraciones/seeds. [Guía vigente del Lote 4](Docs/astra/primax-lot4-compose-runbook.md).
+estado, aplican únicamente las migraciones pendientes y conservan los datos de los seeds. [Guía vigente del Lote 4](Docs/astra/primax-lot4-compose-runbook.md).
 
 | Aplicación | Directorio real | URL |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ saldos ni contraseñas. No borrar volúmenes para resolver un error de arranque.
 
 Los volúmenes antiguos y los de la copia de exposición permanecen fuera de esta
 composición. No se importan ni migran automáticamente. Cambiar configuración de
-seed o migraciones sobre una instalación ya inicializada provoca un rechazo
+seed o modificar SQL ya aplicado en una instalación inicializada provoca un rechazo
 explícito para revisión, en lugar de modificarla silenciosamente.
 
 `.env.example` contiene overrides opcionales. Puertos: `FRONTEND1_PORT`,
@@ -216,7 +216,7 @@ Límites actuales: esquema y guardas compartidos; núcleo comercial amplio; OCR
 orientado a placas demo; impresora y cámara físicas no verificadas; sin emisión
 fiscal ni cobros comerciales. Los tres diseños web se conservan. Las referencias
 de staging en Infrastructure requieren revisión antes de otro despliegue.
-No se ha publicado ni enviado nada a GitHub.
+El estado de publicación del repositorio independiente se registra en Docs/final/STATUS.md.
 
 ### Inspección local con DBeaver
 
@@ -242,3 +242,31 @@ de demostración. Las cuentas, pagos y credenciales quedan fuera de sus permisos
 ### Registro con identidad ficticia
 
 El candidato Compose comprueba la edad de quien se registra con DNI mediante un catálogo académico local. Los DNI sintéticos `00000001` y `00000002` corresponden a personas adultas. `00000003` tiene fecha de nacimiento ficticia 10 de marzo de 2020. Cada DNI admite una sola membresía. La comprobación usa la fecha de Lima y una edad mínima de 18 años. Se conserva el registro mediante pasaporte y el acceso a cuentas anteriores. La demostración funciona sin conexión a RENIEC.
+
+### Verificación opcional de una cuenta Prime
+
+En Prime abra **Membresía → Verificar mi cuenta**. El formulario permite solicitar y confirmar el código.
+
+Con el JWT de una cuenta Prime, solicite un desafío mediante POST a
+`/api/v1/auth/account-verification/request` con cuerpo JSON `{}`. En el modo local
+la respuesta indica `local-demo` e incluye un `demoCode` para el ejercicio.
+Confírmelo mediante POST a `/api/v1/auth/account-verification/confirm` con
+`challenge` y `code`. Consulte el resultado mediante GET a
+`/api/v1/auth/account-verification`. Use el encabezado Authorization Bearer
+en las tres solicitudes. El código vence en cinco minutos, admite cinco
+intentos y se consume una vez. Cada cuenta puede solicitar hasta tres códigos
+por hora con un minuto entre envíos.
+
+El adaptador opcional `google-sms` necesita un proyecto Identity Platform con
+autenticación telefónica habilitada, la clave de sitio web del reCAPTCHA del proyecto en `GOOGLE_RECAPTCHA_SITE_KEY`, una clave restringida para Identity Toolkit
+en `GOOGLE_IDENTITY_API_KEY`, salida HTTPS desde identity-service y un cliente
+web autorizado que obtenga el token reCAPTCHA. Ese cliente envía `phone` en
+formato E.164 y `captcha` al solicitar el desafío. Configure
+`ACCOUNT_VERIFICATION_PROVIDER=google-sms` en el servicio únicamente después de
+autorizar el proveedor y los costes. Google puede crear una identidad telefónica
+al confirmar. La aplicación descarta los tokens de Google y conserva la sesión
+Prime. La comprobación local acredita exclusivamente un ejercicio simulado. El SMS comprueba el acceso al número ingresado para ese desafío. La recuperación de contraseña Prime y la confirmación de correo de Control son flujos independientes que requieren SMTP. En el Compose académico SMTP está deshabilitado. El adaptador Google se prueba con respuestas simuladas; la entrega de SMS requiere una validación con un proyecto autorizado y salida HTTPS, fuera de las redes internas de la demostración.
+
+## Entrega académica
+
+La [instalación en Kubernetes](Infrastructure/kubernetes/README.md) usa los mismos servicios y conserva sus datos en PVC. La [guía Vercel](Docs/final/vercel.md) especifica los tres proyectos y el backend que necesitan. Consulte el [estado verificado](Docs/final/STATUS.md), el [procedimiento de publicación](Docs/final/publicacion.md) y las [guías reservadas al equipo](Docs/final/contribuciones.md).

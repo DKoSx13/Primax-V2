@@ -44,8 +44,6 @@ export class PasswordResetService {
         'Si la cuenta existe, recibirás instrucciones para recuperar tu contraseña.',
       delivery: this.delivery.mode,
     };
-    const account = await this.db.user.findUnique({where:{email:dto.email.trim().toLowerCase()}});
-    if (!account?.active) throw new BadRequestException('No existe una cuenta registrada con este correo.');
     const email = dto.email.trim().toLowerCase();
     const code = String(randomInt(100000000)).padStart(8, '0');
     const id = randomUUID();

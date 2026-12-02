@@ -118,12 +118,12 @@ describe('Single authentication and password recovery: PostgreSQL', () => {
     }).expect(401);
     expect(a.body.message).toBe(b.body.message);
   });
-  it('forgot reports missing account but never exposes code/token', async () => {
+  it('forgot returns the same response for missing accounts and never exposes code/token', async () => {
     const a = await forgot().expect(200);
     const b = await post('forgot-password', {
       email: 'missing@example.test',
-    }).expect(400);
-    expect(b.body.message).toBe('No existe una cuenta registrada con este correo.');
+    }).expect(200);
+    expect(b.body).toEqual(a.body);
     expect(Object.keys(a.body).sort()).toEqual(['delivery', 'message']);
     expect(delivery.send).toHaveBeenCalledTimes(1);
     const stored = await row();
@@ -234,7 +234,7 @@ describe('Single authentication and password recovery: PostgreSQL', () => {
   it('forgot-password is rate limited per IP even for missing accounts', async () => {
     for (let i = 0; i < 5; i++)
       await post('forgot-password', { email: 'unknown@example.test' }).expect(
-        400,
+        200,
       );
     await forgot().expect(429);
   });
