@@ -2,3 +2,4 @@
 *.conf text eol=lf
 Dockerfile text eol=lf
 compose.yaml text eol=lf
+Backend/prisma/migrations/**/migration.sql text eol=lf
