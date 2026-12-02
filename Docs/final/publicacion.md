@@ -26,7 +26,7 @@ Gitleaks 8.28.0 encontró 473 coincidencias de `generic-api-key` en el historial
 
 La inspección de los cuatro ZIP de Playwright buscó JWT, correos y encabezados de sesión en su contenido. No aparecieron esas coincidencias. El escáner de patrones, por sí solo, no certifica procedencia, datos personales o privacidad de todas las evidencias históricas. Ante evidencia histórica sin autorización de redistribución, use un snapshot independiente revisado.
 
-Para la publicación con historial autorizado, autentique la cuenta propietaria con `gh auth login` y compruebe `gh auth status`. Cree el destino vacío y privado para su revisión académica. Si el repositorio ya existe, compruebe el propietario y que la rama main esté vacía antes del primer push.
+Para la publicación con historial autorizado, autentique la cuenta propietaria con `gh auth login --hostname github.com --git-protocol https --web`, compruebe `gh auth status` y ejecute `gh auth setup-git`. Cree el destino vacío y privado para su revisión académica. Si el repositorio ya existe, compruebe el propietario y que la rama main esté vacía antes del primer push.
 
 ```sh
 gh repo create DKoSx13/Primax-V2-Final --private
@@ -66,3 +66,12 @@ git ls-remote entrega refs/heads/main
 ```
 
 Si el destino ya existe, confirme que es el repositorio independiente de la cuenta y que su rama main está vacía antes de ejecutar el push. Tras verificar el destino, otorgue acceso de lectura al profesor si el repositorio está privado. Para publicación pública, habilite la visibilidad solo después de revisar los datos de la exportación.
+
+Para el arranque en clase sin una cuenta GitHub, cambie la visibilidad del destino revisado y compruebe la lectura pública.
+
+```sh
+gh repo edit DKoSx13/Primax-V2-Final --visibility public --accept-visibility-change-consequences
+GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote https://github.com/DKoSx13/Primax-V2-Final.git refs/heads/main
+```
+
+El ensayo final debe partir de otro directorio sin dependencias ni `.env`, siguiendo las tres órdenes de la sección Inicio desde GitHub del README.
