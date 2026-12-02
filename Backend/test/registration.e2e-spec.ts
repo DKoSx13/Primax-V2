@@ -488,6 +488,12 @@ describe('Registration and vehicles: real PostgreSQL', () => {
       const first = await post('/request', {}).expect(201);
       await post('/request', {}).expect(429);
       const { challenge, demoCode } = first.body;
+      const otherAccount = await register().expect(201);
+      await request(app.getHttpServer())
+        .post(url + '/confirm')
+        .auth(otherAccount.body.accessToken, { type: 'bearer' })
+        .send({ challenge, code: demoCode })
+        .expect(400);
       const invalid = demoCode === '000000' ? '000001' : '000000';
       for (let i = 0; i < 5; i++) await post('/confirm', { challenge, code: invalid }).expect(400);
       await post('/confirm', { challenge, code: demoCode }).expect(400);
@@ -497,6 +503,11 @@ describe('Registration and vehicles: real PostgreSQL', () => {
       await db.accountVerification.update({where: {userId}, data: {issuedAt: new Date(Date.now() - 310000)}});
       await post('/confirm', {challenge: second.body.challenge, code: second.body.demoCode}).expect(400);
       const third = await post('/request', {}).expect(201);
+      await db.accountVerification.update({
+        where: { userId },
+        data: { issuedAt: new Date(Date.now() - 61000) },
+      });
+      await post('/request', {}).expect(429);
       const correct = {challenge: third.body.challenge, code: third.body.demoCode};
       await post('/confirm', correct).expect(201);
       await post('/confirm', correct).expect(400);
