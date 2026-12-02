@@ -82,7 +82,7 @@ if (process.argv[2] === '--locked') {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });
 } else {
   // A kernel lock survives contention and is released even when the job is killed.
-  const result = spawnSync('flock', ['-w', '180', '/state/.bootstrap.lock', process.execPath, __filename, '--locked'], { stdio: 'inherit' });
+  const result = spawnSync('/usr/bin/flock', ['-w', '180', '/state/.bootstrap.lock', process.execPath, __filename, '--locked'], { stdio: 'inherit' });
   if (result.status !== 0) console.error('Bootstrap lock or initialization failed');
   process.exitCode = result.status ?? 1;
 }

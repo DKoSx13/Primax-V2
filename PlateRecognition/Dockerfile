@@ -3,7 +3,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr t
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
+COPY app.py fixtures.py test_ocr.py test_v11.py ./
+COPY fixtures/membership-PRIME-001.png ./fixtures/
 RUN useradd --uid 10001 --create-home ocr && python fixtures.py
 ENV OMP_THREAD_LIMIT=1
 USER ocr
