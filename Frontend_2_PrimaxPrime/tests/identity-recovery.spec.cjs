@@ -7,7 +7,7 @@ test('foreign registration selects passport without requiring a DNI',async({page
   await route.fulfill({status:201,json:{accessToken:'fixture-jwt',expiresIn:3600,user:{id:'foreign',name:'Diego'}}});
  });
  await page.goto('/#registro');await page.getByLabel('Nombre',{exact:true}).fill('Foreign');await page.getByLabel('Correo',{exact:true}).fill('foreign@example.test');await page.getByLabel('Contraseña',{exact:true}).fill('ForeignPassword123!');
- await page.getByLabel('Tipo de documento (opcional)').selectOption('passport');
+ await page.getByLabel('Tipo de documento', {exact:true}).selectOption('passport');
  await expect(page.locator('#register-dni')).toBeDisabled();await page.getByLabel('Pasaporte',{exact:true}).fill('ab123456');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.getByRole('button',{name:'Crear cuenta',exact:true}).click();await expect(page.getByRole('heading',{name:'Hola, Diego'})).toBeVisible();

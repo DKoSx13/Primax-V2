@@ -11,7 +11,7 @@ for(const file of files){
  const text=fs.readFileSync(full,'utf8');
  for(const [i,line] of text.split(/\r?\n/).entries()){
   if(/sk_(?:live|test)_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/.test(line))findings.push(file+':'+(i+1)+': credential pattern');
-  if(file.endsWith('.env.example')&&/^(?:SMTP_PASSWORD|JWT_SECRET|KIOSK_API_KEY|CULQI_SECRET_KEY|PAYMENT_WEBHOOK_SECRET)=/.test(line)&&!/=REPLACE_/.test(line))findings.push(file+':'+(i+1)+': non-placeholder example');
+  if(file.endsWith('.env.example')&&/^(?:SMTP_PASSWORD|JWT_SECRET|KIOSK_API_KEY|CULQI_SECRET_KEY|PAYMENT_WEBHOOK_SECRET)=\s*\S/.test(line)&&!/=REPLACE_/.test(line))findings.push(file+':'+(i+1)+': non-placeholder example');
  }
 }
 console.log(JSON.stringify({scope:'repository tracked and nonignored new files',files:files.length,findings},null,2));
