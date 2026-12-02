@@ -22,13 +22,21 @@ describe('Lot 2D original admin access boundary', () => {
     await expect(boundary.login(dto)).rejects.toBe(error); expect(engine.login).toHaveBeenCalledTimes(2);
   });
   it.each(['production', 'staging', 'test', '', undefined])('never discloses or accepts demo credentials in APP_MODE=%s', async mode => {
-    const config = new ConfigService({ APP_MODE: mode, SHOW_DEMO_ADMIN_CREDENTIALS: 'true', DEMO_ADMIN_USER: 'demo', DEMO_ADMIN_PASSWORD: 'synthetic', ADMIN_USER: 'admin', ADMIN_PASSWORD_HASH: await hash('admin-secret', 4) });
-    const jwt = new JwtService({ secret: 'synthetic-test-only' });
-    const boundary = composeAdminAccessOperations(config, jwt);
-    expect(boundary.demo()).toEqual({ enabled: false });
-    await expect(boundary.login({ username: 'demo', password: 'synthetic' })).rejects.toThrow('Credenciales incorrectas');
-    const { accessToken } = await boundary.login({ username: 'admin', password: 'admin-secret' });
-    const claims = jwt.verify(accessToken); expect(claims.sub).toBe('admin'); expect(claims.role).toBe('admin'); expect(claims.adminUser).toBe('admin'); expect(claims.exp - claims.iat).toBe(1800);
+    // ConfigService falls back to the host environment for an undefined value.
+    const environment = { ...process.env };
+    delete environment.APP_MODE;
+    const originalEnvironment = jest.replaceProperty(process, 'env', environment);
+    try {
+      const config = new ConfigService({ APP_MODE: mode, SHOW_DEMO_ADMIN_CREDENTIALS: 'true', DEMO_ADMIN_USER: 'demo', DEMO_ADMIN_PASSWORD: 'synthetic', ADMIN_USER: 'admin', ADMIN_PASSWORD_HASH: await hash('admin-secret', 4) });
+      const jwt = new JwtService({ secret: 'synthetic-test-only' });
+      const boundary = composeAdminAccessOperations(config, jwt);
+      expect(boundary.demo()).toEqual({ enabled: false });
+      await expect(boundary.login({ username: 'demo', password: 'synthetic' })).rejects.toThrow('Credenciales incorrectas');
+      const { accessToken } = await boundary.login({ username: 'admin', password: 'admin-secret' });
+      const claims = jwt.verify(accessToken); expect(claims.sub).toBe('admin'); expect(claims.role).toBe('admin'); expect(claims.adminUser).toBe('admin'); expect(claims.exp - claims.iat).toBe(1800);
+    } finally {
+      originalEnvironment.restore();
+    }
   });
   it.each(['false', '', undefined, 'TRUE'])('requires the exact explicit local flag %s', flag => {
     expect(composeAdminAccessOperations(new ConfigService({ APP_MODE: 'local', SHOW_DEMO_ADMIN_CREDENTIALS: flag }), new JwtService()).demo()).toEqual({ enabled: false });
